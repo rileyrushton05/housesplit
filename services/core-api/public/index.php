@@ -64,6 +64,8 @@ function usageController(): UsageController
 $path  = substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), strlen('/api/core'));
 $route = $_SERVER['REQUEST_METHOD'] . ' ' . $path;
 
+Request::requireJsonForChanges();
+
 switch ($route) {
     case 'GET /health':
         [$body, $status] = Health::check('core-api');

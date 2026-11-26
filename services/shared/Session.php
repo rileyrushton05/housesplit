@@ -25,7 +25,8 @@ class Session
         session_set_cookie_params([
             'lifetime' => self::LIFETIME_SECONDS,
             'path'     => '/',
-            'httponly' => true,  // javascript on the page can't read the cookie
+            'httponly' => true,   // javascript on the page can't read the cookie
+            'samesite' => 'Lax',  // not sent on posts from other websites (CSRF)
         ]);
 
         session_start();
