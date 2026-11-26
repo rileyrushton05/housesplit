@@ -1,5 +1,7 @@
 # HouseSplit
 
+[![CI](https://github.com/rileyrushton05/housesplit/actions/workflows/ci.yml/badge.svg)](https://github.com/rileyrushton05/housesplit/actions/workflows/ci.yml)
+
 A web app for splitting shared subscriptions (Netflix, Spotify etc.) between housemates, built as four microservices and deployed on Google Kubernetes Engine.
 
 One person pays each provider and everyone else on that subscription owes them an even share every billing cycle. HouseSplit tracks who has paid, works out who owes who, and suggests the payments that settle the house up. I built it for my own house because we kept losing track of who owed what.
@@ -52,7 +54,7 @@ Redis runs without persistence because everything in it can be rebuilt from Mari
 The manifests in `k8s/` run each app service as a Deployment with 2 replicas, MariaDB as a StatefulSet with a persistent volume, and a LoadBalancer Service in front of `web`.
 
 - **Scaling:** the APIs are stateless, so `kubectl scale` adds or removes replicas while the app keeps running.
-- **Reliability:** if a pod or a whole node goes down, Kubernetes recreates the pods and Services route around it.
+- **Reliability:** each app service has 2 replicas, so if a pod or a node goes down, the other replica keeps serving while Kubernetes recreates the lost one. The database is the exception (see Limitations).
 - **Zero-downtime rolling updates:** `maxUnavailable: 0`, so a new pod must pass its readiness probe before an old one is removed. Liveness probes restart stuck containers.
 - **No dropped requests on GKE:** each pod waits 15 seconds in a `preStop` hook before shutting down. Without it, rolling updates on GKE returned 502s, because traffic was still routed to pods that had already stopped.
 - **Rollback:** `kubectl rollout undo` returns to the previous version.
@@ -65,6 +67,24 @@ The manifests in `k8s/` run each app service as a Deployment with 2 replicas, Ma
 - **Greedy settle up:** the biggest debtor pays the biggest creditor, then it repeats. This clears every debt in at most n - 1 payments, but it doesn't always find the absolute minimum number of payments, which is a much harder problem.
 - **Polling instead of websockets** for the activity feed: simpler, and a few seconds of delay is fine for this app.
 - **One shared database:** each service owns its own tables by convention, which kept the project a manageable size.
+- **CSRF protection:** the session cookie is `SameSite=Lax`, and core-api only accepts changes sent as JSON. A form on another website can't send JSON, so it can't make changes as a logged-in user.
+
+## Limitations
+
+- **MariaDB and Redis run as single replicas**, so the database is the one part that isn't highly available. If the `db-0` pod restarts, the app is down until it's back, though no data is lost because it's on a persistent volume. A replicated database (or a managed one like Cloud SQL) would fix this.
+- **No HTTPS.** The demo is served over plain HTTP on the load balancer's IP, so the session cookie can't use the `Secure` flag. A real deployment would put an Ingress with a TLS certificate in front.
+- **No rate limiting on login**, so passwords could be guessed by brute force.
+- **No live demo.** The GKE cluster is deleted when it's not in use to save credit.
+
+## Tests and CI
+
+The settle-up algorithm has PHPUnit tests in `services/tests`, checking that the suggested payments leave everyone square in at most n - 1 payments. GitHub Actions runs them on every push, and also builds every Docker image. The PHP build stage runs `php -l` on every file, so a syntax error fails the build.
+
+To run the tests without installing PHP:
+
+```bash
+docker run --rm -v "$PWD/services":/app -w /app composer:2 sh -c "composer install && vendor/bin/phpunit"
+```
 
 ## Run it locally
 
@@ -80,7 +100,7 @@ docker compose up --build
 
 The app is on http://localhost:8080 and phpMyAdmin is on http://localhost:8081.
 
-To fill it with a demo house, run `bash seed.sh http://localhost:8080` once it's up, then log in as `riley` with the password `password123`.
+To fill it with a demo house, run `bash seed.sh http://localhost:8080` from the repo folder once it's up (it needs `curl` and `jq`), then log in as `riley` with the password `password123`. Every date in the demo is worked out from today, so it always looks like a house that's been using the app for a few months.
 
 ## Deploy to GKE
 
@@ -94,12 +114,13 @@ GKE costs money while it runs, so follow the teardown section and delete the clu
 
 ```
 web/                 Nginx config, Dockerfile and the frontend (HTML, CSS, JavaScript)
-services/            PHP code for core-api, insights-api and worker, plus one multi-stage Dockerfile
+services/            PHP code for core-api, insights-api and worker, one multi-stage Dockerfile, and the tests
 database/init.sql    database schema
 k8s/                 Kubernetes manifests
 docker-compose.yml   local development, and building the images
 commands.sh          every deployment and demo command, with comments
 seed.sh              demo data
+.github/workflows/   CI: tests and image builds
 ```
 
 ## How I built it (AI use)
