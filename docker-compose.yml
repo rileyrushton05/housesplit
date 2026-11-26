@@ -1,0 +1,156 @@
+name: housesplit
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+      # only runs when db_data is empty (docker compose down -v to rerun)
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # no persistence, mariadb has the real data
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  core-api:
+    build:
+      context: ./services
+      target: api
+      args:
+        SERVICE: core-api
+        APP_VERSION: ${APP_VERSION}
+    image: ${IMAGE_REGISTRY}/core-api:${APP_VERSION}
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      APP_TIMEZONE: ${APP_TIMEZONE}
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  insights-api:
+    build:
+      context: ./services
+      target: api
+      args:
+        SERVICE: insights-api
+        APP_VERSION: ${APP_VERSION}
+    image: ${IMAGE_REGISTRY}/insights-api:${APP_VERSION}
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      APP_TIMEZONE: ${APP_TIMEZONE}
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./services
+      target: worker
+      args:
+        SERVICE: worker
+        APP_VERSION: ${APP_VERSION}
+    image: ${IMAGE_REGISTRY}/worker:${APP_VERSION}
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      APP_TIMEZONE: ${APP_TIMEZONE}
+    networks:
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+    image: ${IMAGE_REGISTRY}/web:${APP_VERSION}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT}:80"
+    networks:
+      - frontend
+    depends_on:
+      core-api:
+        condition: service_healthy
+      insights-api:
+        condition: service_healthy
+
+  pma:
+    image: phpmyadmin:5.2.3
+    restart: unless-stopped
+    environment:
+      PMA_HOST: ${DB_HOST}
+      PMA_PORT: ${DB_PORT}
+    ports:
+      - "${PMA_PORT}:80"
+    networks:
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+
+# web only reaches the apis, only the apis and worker reach db and redis
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge

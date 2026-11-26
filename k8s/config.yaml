@@ -1,0 +1,14 @@
+# same settings as .env, passwords are in housesplit-secret instead
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: housesplit-config
+data:
+  # Service names
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_NAME: housesplit
+  DB_USER: housesplit
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  APP_TIMEZONE: Australia/Brisbane

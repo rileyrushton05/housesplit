@@ -1,0 +1,642 @@
+/* colours */
+:root {
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef2ff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --page: #f6f7fb;
+    --card: #ffffff;
+    --danger: #b42318;
+    --danger-soft: #fef3f2;
+    --warning: #93370d;
+    --warning-soft: #fffaeb;
+    --success: #067647;
+    --success-soft: #ecfdf3;
+    --radius: 12px;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    background: var(--page);
+    color: var(--text);
+    margin: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+h1,
+h2 {
+    margin: 0;
+}
+
+h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.hint {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0.25rem 0 0.5rem;
+}
+
+.brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+
+/* buttons and form fields */
+
+button {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--accent-hover);
+}
+
+button.secondary {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+button.secondary:hover {
+    background: var(--page);
+}
+
+button.danger {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--danger);
+}
+
+button.danger:hover {
+    background: var(--danger-soft);
+}
+
+/* while saving */
+button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+button.small {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    font: inherit;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--accent-soft);
+    border-color: var(--accent);
+}
+
+input:disabled,
+select:disabled {
+    background: var(--page);
+    color: var(--muted);
+}
+
+fieldset {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+}
+
+legend {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+
+/* layout */
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+}
+
+.page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+/* padding lines it up with .page */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem max(1rem, calc((100% - 1040px) / 2));
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
+
+.house-name:not(:empty)::before {
+    content: "·";
+    margin: 0 0.5rem;
+    color: var(--muted);
+}
+
+.house-name {
+    font-weight: 600;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+
+/* tabs */
+
+.tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+}
+
+.tabs .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    padding: 0.7rem 0.9rem;
+}
+
+.tabs .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+/* log in / sign up switch */
+.segmented {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--page);
+    border-radius: 10px;
+    margin: 1.25rem 0;
+}
+
+.segmented .tab {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+}
+
+.segmented .tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+
+/* log in page */
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    padding: 4rem 1rem 2rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 24rem;
+}
+
+.auth-card .brand {
+    font-size: 1.6rem;
+}
+
+.notice {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+}
+
+/* text colours */
+
+.name {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.money {
+    font-weight: 600;
+}
+
+.good {
+    color: var(--success);
+}
+
+.bad {
+    color: var(--danger);
+}
+
+.accent {
+    color: var(--accent);
+}
+
+.date {
+    color: var(--muted);
+}
+
+.arrow {
+    color: var(--muted);
+}
+
+
+/* overview */
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.tile-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.tile-value {
+    display: block;
+    font-size: 1.6rem;
+    margin-top: 0.3rem;
+}
+
+.tile {
+    border-top: 4px solid var(--tile-colour);
+}
+
+.tile-value {
+    color: var(--tile-colour);
+}
+
+.tile-owe {
+    --tile-colour: var(--danger);
+}
+
+.tile-owed {
+    --tile-colour: var(--success);
+}
+
+.tile-spend {
+    --tile-colour: var(--accent);
+}
+
+.rows {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.rows li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.rows li:first-child {
+    border-top: none;
+}
+
+.row-end {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.feed-time {
+    font-size: 0.75rem;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+/* activity feed dots */
+.dot {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.dot-paid {
+    background: var(--success);
+}
+
+.dot-undo {
+    background: #d97706;
+}
+
+.dot-added {
+    background: var(--accent);
+}
+
+.dot-cancelled {
+    background: var(--danger);
+}
+
+.dot-joined {
+    background: #0891b2;
+}
+
+#shame-board {
+    list-style: decimal;
+    padding-left: 1.2rem;
+}
+
+#shame-board li {
+    display: list-item;
+}
+
+.chart-box {
+    position: relative;
+    height: 230px;
+}
+
+.status {
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-unpaid {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.status-overdue {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.status-paid {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+
+/* subscriptions */
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.section-head h2 {
+    margin: 0;
+}
+
+#subscription-form-card {
+    margin-bottom: 1rem;
+}
+
+#subscription-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+}
+
+#subscription-members label {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 400;
+}
+
+#subscription-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.price {
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--card-colour);
+}
+
+/* --card-colour is set in subscriptions.js */
+.subscription {
+    border-left: 4px solid var(--card-colour, var(--accent));
+}
+
+.share {
+    font-weight: 600;
+    color: var(--success);
+}
+
+.subscription p {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.subscription .actions {
+    margin-top: 0.9rem;
+}
+
+.subscription.cancelled {
+    opacity: 0.6;
+}
+
+.subscription.cancelled .price {
+    color: var(--muted);
+}
+
+.usage {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.usage.used {
+    color: var(--success) !important;
+}
+
+.flag {
+    background: var(--warning-soft);
+    color: var(--warning) !important;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+}
+
+.history {
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--border);
+}
+
+.cycle {
+    padding-top: 0.6rem;
+}
+
+.cycle-heading {
+    color: var(--accent) !important;
+    font-weight: 600;
+}
+
+
+/* house */
+
+.code {
+    font-family: ui-monospace, Menlo, monospace;
+    letter-spacing: 0.08em;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 0.1rem 0.4rem;
+}
+
+
+/* error pop-up and footer */
+
+#message {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2rem);
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    background: var(--danger);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+#message:empty {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding-bottom: 1.5rem;
+}
+
+
+/* mobile */
+
+@media (max-width: 760px) {
+    .grid,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .tiles {
+        gap: 0.5rem;
+    }
+
+    .tiles .card {
+        padding: 0.8rem;
+    }
+
+    .tile-value {
+        font-size: 1.15rem;
+    }
+
+    .top-bar {
+        flex-wrap: wrap;
+    }
+
+    .tabs .tab {
+        flex: 1;
+        padding: 0.7rem 0.4rem;
+    }
+}

@@ -1,0 +1,63 @@
+# insights-api: balances, settle up, shame board, spending, cancel flags, feed (read only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: insights-api
+spec:
+  # load balances across the ready insights-api pods
+  selector:
+    app: insights-api
+  ports:
+    - port: 9000
+      targetPort: 9000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insights-api
+spec:
+  replicas: 2
+  # one new pod at a time, never fewer than 2 ready
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: insights-api
+  template:
+    metadata:
+      labels:
+        app: insights-api
+    spec:
+      containers:
+        - name: insights-api
+          image: australia-southeast1-docker.pkg.dev/infs3208-505206/housesplit/insights-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9000
+          envFrom:
+            - configMapRef:
+                name: housesplit-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: housesplit-secret
+                  key: DB_PASSWORD
+          # ready = can reach the db and redis
+          readinessProbe:
+            exec:
+              command: ["php", "/var/www/html/shared/healthcheck.php"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "15"]
+          livenessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 10
+            periodSeconds: 20

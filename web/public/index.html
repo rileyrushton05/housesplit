@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HouseSplit</title>
+    <!-- absolute paths so it works from /join/CODE too -->
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- logged out -->
+    <main id="auth-view" class="auth-page" hidden>
+        <div class="card auth-card">
+            <h1 class="brand">HouseSplit</h1>
+            <p class="muted">Split shared subscriptions with your housemates.</p>
+
+            <p id="invite-notice" class="notice" hidden></p>
+
+            <div class="segmented">
+                <button type="button" id="show-login" class="tab active">Log in</button>
+                <button type="button" id="show-register" class="tab">Sign up</button>
+            </div>
+
+            <form id="login-form">
+                <label>Username
+                    <input type="text" name="username" autocomplete="username"
+                           autocapitalize="none" required>
+                </label>
+                <label>Password
+                    <input type="password" name="password" autocomplete="current-password" required>
+                </label>
+                <button type="submit">Log in</button>
+            </form>
+
+            <form id="register-form" hidden>
+                <label>Username
+                    <input type="text" name="username" autocomplete="username"
+                           autocapitalize="none" pattern="[A-Za-z0-9_]{3,20}" maxlength="20" required>
+                    <span class="hint">3 to 20 letters, numbers or underscores</span>
+                </label>
+                <label>Nickname
+                    <input type="text" name="nickname" maxlength="40" required>
+                    <span class="hint">What your housemates see</span>
+                </label>
+                <label>Password
+                    <input type="password" name="password" minlength="8"
+                           autocomplete="new-password" required>
+                    <span class="hint">8 characters or more</span>
+                </label>
+                <button type="submit">Create account</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- logged in -->
+    <div id="home-view" hidden>
+        <header class="top-bar">
+            <div>
+                <span class="brand">HouseSplit</span>
+                <span id="house-name" class="house-name"></span>
+            </div>
+            <div class="user">
+                <span id="user-nickname"></span>
+                <button type="button" id="logout-button" class="secondary small">Log out</button>
+            </div>
+        </header>
+
+        <main class="page">
+            <!-- not in a house yet -->
+            <section id="no-house-view" class="grid" hidden>
+                <div class="card">
+                    <h2>Join a house</h2>
+                    <p class="muted">Got a code or invite link from a housemate? Enter the code here.</p>
+                    <form id="join-form">
+                        <label>House code
+                            <input type="text" name="join_code" maxlength="8"
+                                   autocapitalize="characters" required>
+                        </label>
+                        <button type="submit">Join house</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Start a new house</h2>
+                    <p class="muted">You'll get a code and a link to send to everyone else.</p>
+                    <form id="create-form">
+                        <label>House name
+                            <input type="text" name="name" maxlength="60" required>
+                        </label>
+                        <button type="submit">Create house</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="house-view" hidden>
+                <nav class="tabs">
+                    <button type="button" class="tab active" data-tab="overview">Overview</button>
+                    <button type="button" class="tab" data-tab="subscriptions">Subscriptions</button>
+                    <button type="button" class="tab" data-tab="house">House</button>
+                    <button type="button" class="tab" data-tab="settings">Settings</button>
+                </nav>
+
+                <!-- overview tab -->
+                <section id="tab-overview" class="tab-panel">
+                    <div class="tiles">
+                        <div class="card tile tile-owe">
+                            <span class="tile-label">You owe</span>
+                            <strong id="you-owe-total" class="tile-value"></strong>
+                        </div>
+                        <div class="card tile tile-owed">
+                            <span class="tile-label">Owed to you</span>
+                            <strong id="owed-to-you-total" class="tile-value"></strong>
+                        </div>
+                        <div class="card tile tile-spend">
+                            <span class="tile-label">House spend this month</span>
+                            <strong id="this-month-total" class="tile-value"></strong>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="card">
+                            <h2>You owe</h2>
+                            <ul id="you-owe-list" class="rows"></ul>
+                        </div>
+
+                        <div class="card">
+                            <h2>Owed to you</h2>
+                            <ul id="owed-to-you-list" class="rows"></ul>
+                        </div>
+
+                        <div class="card">
+                            <h2>Recent activity</h2>
+                            <ul id="feed-list" class="rows"></ul>
+                        </div>
+
+                        <div class="card">
+                            <h2>Settle up</h2>
+                            <ul id="balance-list" class="rows"></ul>
+                            <p class="hint">The fewest payments that would make everyone square</p>
+                            <ul id="settlement-list" class="rows"></ul>
+                        </div>
+
+                        <div class="card">
+                            <h2>Spending</h2>
+                            <p class="hint">Total house spend for the last 6 months</p>
+                            <div class="chart-box">
+                                <canvas id="trend-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2>Shame board</h2>
+                            <p class="hint">Average days from the bill to paying, slowest first</p>
+                            <ol id="shame-board" class="rows"></ol>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- subscriptions tab -->
+                <section id="tab-subscriptions" class="tab-panel" hidden>
+                    <div class="section-head">
+                        <h2>Subscriptions</h2>
+                        <button type="button" id="open-add-form">+ Add subscription</button>
+                    </div>
+
+                    <!-- used for both add and edit -->
+                    <div id="subscription-form-card" class="card" hidden>
+                        <h2 id="subscription-form-title">Add a subscription</h2>
+                        <form id="subscription-form">
+                            <input type="hidden" name="id">
+                            <div class="form-row">
+                                <label>Name
+                                    <input type="text" name="name" maxlength="60" required>
+                                </label>
+                                <label>Cost per cycle ($)
+                                    <input type="number" name="cost" min="0.01" max="10000"
+                                           step="0.01" required>
+                                </label>
+                            </div>
+                            <div class="form-row">
+                                <label>Billing cycle
+                                    <select name="billing_cycle">
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly" selected>Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </label>
+                                <label>First bill date
+                                    <input type="date" name="start_date" required>
+                                    <span class="hint">Housemates owe from this date</span>
+                                </label>
+                            </div>
+                            <fieldset>
+                                <legend>Who's on it</legend>
+                                <div id="subscription-members"></div>
+                            </fieldset>
+                            <div class="actions">
+                                <button type="submit" id="subscription-submit">Add subscription</button>
+                                <button type="button" id="stop-editing" class="secondary">Close</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <p id="no-subscriptions" class="card muted" hidden>
+                        No subscriptions yet. Add the first one above.
+                    </p>
+                    <ul id="subscription-list" class="grid"></ul>
+                </section>
+
+                <!-- house tab -->
+                <section id="tab-house" class="tab-panel grid" hidden>
+                    <div class="card">
+                        <h2>Invite housemates</h2>
+                        <label>Invite link
+                            <input type="text" id="invite-link" readonly>
+                        </label>
+                        <p class="muted">
+                            Or give them the code <strong id="house-code" class="code"></strong>
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h2>Housemates</h2>
+                        <ul id="member-list" class="rows"></ul>
+                    </div>
+                </section>
+
+                <!-- settings tab -->
+                <section id="tab-settings" class="tab-panel grid" hidden>
+                    <div class="card">
+                        <h2>Your nickname</h2>
+                        <p class="muted">This is the name your housemates see everywhere in HouseSplit.</p>
+                        <form id="nickname-form">
+                            <label>Nickname
+                                <input type="text" name="nickname" maxlength="40" required>
+                            </label>
+                            <div class="actions">
+                                <button type="submit">Save nickname</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <p id="message" role="alert"></p>
+
+    <footer id="build-info"></footer>
+
+    <!-- Chart.js 4.4.1 (MIT) saved locally so it doesn't rely on a CDN -->
+    <script src="/vendor/chart-4.4.1.umd.js"></script>
+    <script src="/api.js"></script>
+    <script src="/house.js"></script>
+    <script src="/subscriptions.js"></script>
+    <script src="/payments.js"></script>
+    <script src="/insights.js"></script>
+    <script src="/feed.js"></script>
+    <script src="/settings.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>

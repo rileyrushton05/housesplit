@@ -1,0 +1,66 @@
+# core-api: logins, houses, subscriptions, payments, usage marks
+# stateless (sessions are in redis) so it can scale to any number of replicas
+apiVersion: v1
+kind: Service
+metadata:
+  name: core-api
+spec:
+  # load balances across the ready core-api pods
+  selector:
+    app: core-api
+  ports:
+    - port: 9000
+      targetPort: 9000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: core-api
+spec:
+  replicas: 2
+  # one new pod at a time, never fewer than 2 ready
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: core-api
+  template:
+    metadata:
+      labels:
+        app: core-api
+    spec:
+      containers:
+        - name: core-api
+          image: australia-southeast1-docker.pkg.dev/infs3208-505206/housesplit/core-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9000
+          envFrom:
+            - configMapRef:
+                name: housesplit-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: housesplit-secret
+                  key: DB_PASSWORD
+          # ready = can reach the db and redis
+          readinessProbe:
+            exec:
+              command: ["php", "/var/www/html/shared/healthcheck.php"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          # keep serving while kube-proxy stops routing here, GKE's rules can lag several seconds
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "15"]
+          # alive = php-fpm is listening (doesn't check the db, restarting won't fix that)
+          livenessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 10
+            periodSeconds: 20

@@ -1,0 +1,40 @@
+# worker: billing cycles, overdue payments, recalc queue. no Service since nothing connects to it.
+# 2 replicas is fine, the unique key stops duplicate cycles and BRPOP gives each job to one worker
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: australia-southeast1-docker.pkg.dev/infs3208-505206/housesplit/worker:1.0.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: housesplit-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: housesplit-secret
+                  key: DB_PASSWORD
+          # restart if the loop hasn't touched the heartbeat file in 30s
+          livenessProbe:
+            exec:
+              command: ["php", "/var/www/html/healthcheck.php"]
+            initialDelaySeconds: 15
+            periodSeconds: 20

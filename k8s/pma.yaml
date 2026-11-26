@@ -1,0 +1,42 @@
+# phpmyadmin for dev, ClusterIP only so it's reached with kubectl port-forward
+apiVersion: v1
+kind: Service
+metadata:
+  name: pma
+spec:
+  selector:
+    app: pma
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pma
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pma
+  template:
+    metadata:
+      labels:
+        app: pma
+    spec:
+      containers:
+        - name: pma
+          image: phpmyadmin:5.2.3
+          ports:
+            - containerPort: 80
+          env:
+            - name: PMA_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: housesplit-config
+                  key: DB_HOST
+            - name: PMA_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: housesplit-config
+                  key: DB_PORT
