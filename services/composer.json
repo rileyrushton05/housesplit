@@ -1,0 +1,14 @@
+{
+    "name": "rileyrushton05/housesplit",
+    "description": "PHP services for HouseSplit (only used to install the test tools)",
+    "type": "project",
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.4"
+        }
+    }
+}

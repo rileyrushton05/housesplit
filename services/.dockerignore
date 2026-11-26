@@ -1,1 +1,7 @@
 **/.DS_Store
+vendor/
+tests/
+composer.json
+composer.lock
+phpunit.xml
+.phpunit.result.cache
