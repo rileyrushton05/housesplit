@@ -72,7 +72,8 @@ kubectl get service web -w
 IP=EXTERNAL_IP
 
 # optional: fill it with a demo house, log in as riley / password123
-bash seed.sh http://$IP
+# (kubectl = backdate the payment dates through the db-0 pod)
+bash seed.sh http://$IP kubectl
 
 # phpmyadmin through Cloud Shell's Web Preview on port 8080 (local port 8080 -> service port 80)
 kubectl port-forward service/pma 8080:80
